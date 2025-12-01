@@ -42,6 +42,8 @@ func (c OpenAiClient) RequestCompletion(
 	resultChan chan util.ProcessApiCompletionResponse,
 ) tea.Cmd {
 	apiKey := os.Getenv("OPENAI_API_KEY")
+	if apiKey == "" {apiKey = "1"}
+	
 	path := "v1/chat/completions"
 	processResultID := util.ChunkIndexStart
 
@@ -69,6 +71,7 @@ func (c OpenAiClient) RequestCompletion(
 
 func (c OpenAiClient) RequestModelsList(ctx context.Context) util.ProcessModelsResponse {
 	apiKey := os.Getenv("OPENAI_API_KEY")
+	if apiKey == "" {apiKey = "1"}
 	path := "v1/models"
 
 	resp, err := c.getOpenAiAPI(ctx, apiKey, path)
@@ -290,9 +293,10 @@ func (c OpenAiClient) processCompletionResponse(
 	scanner := bufio.NewReader(resp.Body)
 	for {
 		line, err := scanner.ReadString('\n')
+		
 		if err != nil {
 			if err == io.EOF {
-				util.Slog.Warn("OpenAI: scanner returned EOF", "error", err.Error())
+				//util.Slog.Warn("OpenAI: scanner returned EOF", "error", err.Error())
 				resultChan <- util.ProcessApiCompletionResponse{ID: *processResultID, Err: nil, Final: true}
 				break
 			}

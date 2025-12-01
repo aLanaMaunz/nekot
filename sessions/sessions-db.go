@@ -274,3 +274,64 @@ func (ss *SessionService) SaveQuickChat(id int) error {
 
 	return nil
 }
+
+func (ss *SessionService) DeleteLastBotMessage(sessionID int) error {
+    // 1. Session laden
+    session, err := ss.GetSession(sessionID)
+    if err != nil {
+        return err
+    }
+
+    // 2. Prüfen, ob überhaupt Nachrichten existieren
+    if len(session.Messages) == 0 {
+        return errors.New("keine Nachrichten zum Löschen vorhanden")
+    }
+
+    // 3. Letzte Nachricht entfernen
+    session.Messages = session.Messages[:len(session.Messages)-1]
+
+    // 4. Session in der DB aktualisieren
+    return ss.UpdateSessionMessages(session.ID, session.Messages)
+}
+
+func (ss *SessionService) GetLastUserMessage(sessionID int) (string, error) {
+    session, err := ss.GetSession(sessionID)
+    if err != nil {
+        return "", err
+    }
+
+    for i := len(session.Messages) - 1; i >= 0; i-- {
+        if session.Messages[i].Role == "user" {
+            return session.Messages[i].Content, nil
+        }
+    }
+
+    return "", errors.New("keine Benutzernachricht gefunden")
+}
+
+func (ss *SessionService) DeleteLastMessage(sessionID int) error {
+    // 1. Session laden
+    session, err := ss.GetSession(sessionID)
+    if err != nil {
+        return err
+    }
+
+    // 2. Prüfen, ob überhaupt Nachrichten existieren
+    if len(session.Messages) == 0 {
+        return errors.New("keine Nachrichten zum Löschen vorhanden")
+    }
+
+    lastIndex := len(session.Messages) - 1
+    lastMsg := session.Messages[lastIndex]
+
+    if lastMsg.Role == "assistant" && len(session.Messages) >= 2 {
+        // 3a. Letzte Nachricht ist vom Assistant: die beiden letzten Nachrichten löschen
+        session.Messages = session.Messages[:lastIndex-1]
+    } else {
+        // 3b. Letzte Nachricht ist vom User oder nur eine Nachricht existiert
+        session.Messages = session.Messages[:lastIndex]
+    }
+
+    // 4. Session in der DB aktualisieren
+    return ss.UpdateSessionMessages(session.ID, session.Messages)
+}

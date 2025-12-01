@@ -75,13 +75,13 @@ func RenderUserMessage(userMessage LocalStoreMessage, width int, colors SchemeCo
 	)
 	msg := userMessage.Content
 	if isVisualMode {
-		msg = "\n💁 " + msg
+		msg = "\n💁 \n" + msg
 		userMsg, _ := renderer.Render(msg)
 		output := strings.TrimSpace(userMsg)
 		return lipgloss.NewStyle().Render("\n" + output + "\n")
 	}
 
-	msg = "\n💁 **[Prooompter]**\n" + msg + "\n"
+	msg = "\n💁 **[User]**\n" + msg + "\n"
 	if len(userMessage.Attachments) != 0 {
 		attachments := "\n *Attachments:* \n"
 		for _, file := range userMessage.Attachments {
@@ -133,6 +133,10 @@ func RenderBotMessage(
 	if msg.Content == "" {
 		return ""
 	}
+	
+	//cut off tokens! - dirty hack, should be replaced with a config parameter.
+	msg.Content = strings.ReplaceAll(msg.Content, "<|end|>", "")
+	
 
 	renderer, _ := glamour.NewTermRenderer(
 		glamour.WithPreservedNewLines(),
@@ -166,17 +170,14 @@ func RenderBotMessage(
 	content += msg.Content
 
 	if isVisualMode {
-		content = "\n🤖 " + content
+		content = "\n🤖 \n" + content
 		userMsg, _ := renderer.Render(content)
 		output := strings.TrimSpace(userMsg)
 		return lipgloss.NewStyle().Render("\n" + output + "\n")
 	}
 
-	modelName := ""
-	if len(msg.Model) > 0 {
-		modelName = "**[" + msg.Model + "]**\n"
-	}
-	content = "\n 🤖 " + modelName + content + "\n"
+
+	content = "\n 🤖 " + "**[AI]**\n" + content + "\n"
 	aiResponse, _ := renderer.Render(content)
 	output := strings.TrimSpace(aiResponse)
 	return lipgloss.NewStyle().

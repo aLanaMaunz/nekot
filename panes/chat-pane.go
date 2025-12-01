@@ -26,6 +26,7 @@ type chatPaneKeyMap struct {
 	exit          key.Binding
 	copyLast      key.Binding
 	copyAll       key.Binding
+	deleteLast    key.Binding // neu
 }
 
 var defaultChatPaneKeyMap = chatPaneKeyMap{
@@ -40,6 +41,10 @@ var defaultChatPaneKeyMap = chatPaneKeyMap{
 	copyAll: key.NewBinding(
 		key.WithKeys("Y"),
 		key.WithHelp("Y", "copy all chat to clipboard"),
+	),
+	deleteLast: key.NewBinding(
+    key.WithKeys("ctrl+h"),
+    key.WithHelp("ctrl+h", "delete last message"),
 	),
 	selectionMode: key.NewBinding(
 		key.WithKeys(tea.KeySpace.String(), "v", "V"),
@@ -234,6 +239,13 @@ func (p ChatPane) Update(msg tea.Msg) (ChatPane, tea.Cmd) {
 					return util.SendCopyAllMsgs()
 				}
 				cmds = append(cmds, copyAll)
+			}
+		case key.Matches(msg, p.keyMap.deleteLast):
+			if p.isChatContainerFocused {
+				deleteLast := func() tea.Msg {
+					return util.SendDeleteLastMsgAny()
+				}
+				cmds = append(cmds, deleteLast)
 			}
 		}
 	}

@@ -36,6 +36,7 @@ const (
 	SysPromptChangedNotification
 	PresetSavedNotification
 	SessionSavedNotification
+	BotMessageDeletedNotification
 )
 
 type ViewMode int
@@ -167,6 +168,12 @@ func SendNotificationMsg(notification Notification) tea.Cmd {
 	}
 }
 
+type ResendLastUserMsg struct{}
+
+func SendResendLastUserMsg() ResendLastUserMsg {
+    return ResendLastUserMsg{}
+}
+
 type CopyLastMsg struct{}
 
 func SendCopyLastMsg() tea.Msg {
@@ -174,6 +181,12 @@ func SendCopyLastMsg() tea.Msg {
 }
 
 type CopyAllMsgs struct{}
+
+type DeleteLastMsgAny struct{}
+
+func SendDeleteLastMsgAny() tea.Msg {
+    return DeleteLastMsgAny{}
+}
 
 func SendCopyAllMsgs() tea.Msg {
 	return CopyAllMsgs{}

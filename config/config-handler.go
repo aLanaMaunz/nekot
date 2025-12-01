@@ -38,7 +38,8 @@ type Config struct {
 	ProviderBaseUrl                 string           `json:"providerBaseUrl"`
 	SystemMessage                   string           `json:"systemMessage"`
 	DefaultModel                    string           `json:"defaultModel"`
-	Provider                        string           `json:"provider"`
+	Provider                        string           `json:"provider"`	
+	FilterString                    string           `json:"filterString"`
 	ColorScheme                     util.ColorScheme `json:"colorScheme"`
 	MaxAttachmentSizeMb             int              `json:"maxAttachmentSizeMb"`
 	IncludeReasoningTokensInContext *bool            `json:"includeReasoningTokensInContext"`
@@ -174,16 +175,8 @@ func (c Config) checkApiKeys() {
 			os.Exit(1)
 		}
 	case util.OpenAiProviderType:
-		apiKey := os.Getenv("OPENAI_API_KEY")
-		if apiKey == "" {
-			fmt.Println("OPENAI_API_KEY not set; set it in your profile")
-			fmt.Printf(
-				"export OPENAI_API_KEY=your_key in the config for :%v \n",
-				os.Getenv("SHELL"),
-			)
-			fmt.Println("Exiting...")
-			os.Exit(1)
-		}
+	apiKey := os.Getenv("OPENAI_API_KEY")
+	if apiKey == "" {apiKey = "1"}
 	}
 }
 

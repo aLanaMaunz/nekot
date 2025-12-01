@@ -3,6 +3,7 @@ package components
 import (
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/BalanceBalls/nekot/util"
 	"github.com/atotto/clipboard"
@@ -286,10 +287,10 @@ func (s TextSelector) copySelectedLinesToClipboard() {
 	var linesToCopy = make([]string, len(ansiFreeLines))
 
 	for i, line := range ansiFreeLines {
-		linesToCopy[i] = strings.TrimRight(line, " ")
+		linesToCopy[i] = strings.TrimRightFunc(strings.TrimLeftFunc(line, unicode.IsSpace),unicode.IsSpace)
 	}
 
-	clipboard.WriteAll(strings.Join(linesToCopy, "\n"))
+	clipboard.WriteAll(strings.Join(linesToCopy, " "))
 }
 
 func filterLine(line string) string {

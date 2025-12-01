@@ -29,6 +29,8 @@ type keyMap struct {
 	pasteCode key.Binding
 	attach    key.Binding
 	enter     key.Binding
+	deleteLast key.Binding
+	resend    key.Binding
 }
 
 var defaultKeyMap = keyMap{
@@ -57,13 +59,21 @@ var defaultKeyMap = keyMap{
 		key.WithKeys(tea.KeyEnter.String()),
 		key.WithHelp("enter", "send prompt"),
 	),
+	deleteLast: key.NewBinding(
+		key.WithKeys("ctrl+h"),
+		key.WithHelp("ctrl+h", "delete last message"),
+	),	
+	resend: key.NewBinding(
+		key.WithKeys("ctrl+g"),
+		key.WithHelp("ctrl+g", "resend last message"),
+	),
 }
 
 var infoBlockStyle = lipgloss.NewStyle()
 var infoPrefix = lipgloss.NewStyle().Bold(true)
 
 var infoLabel = lipgloss.NewStyle().
-	BorderLeft(true).
+	BorderLeft(false).
 	BorderStyle(lipgloss.InnerHalfBlockBorder()).
 	Bold(true).
 	MarginRight(1).
@@ -208,6 +218,18 @@ func (p PromptPane) Update(msg tea.Msg) (PromptPane, tea.Cmd) {
 
 		case key.Matches(msg, p.keys.pasteCode):
 			cmds = append(cmds, p.keyPasteCode())
+					
+		case key.Matches(msg, p.keys.deleteLast):
+			cmds = append(cmds, func() tea.Msg {
+			return util.SendDeleteLastMsgAny()
+			})
+			
+		case key.Matches(msg, p.keys.resend):
+			// Ein Cmd erzeugen, das die letzte User-Nachricht abruft und an den Orchestrator schickt
+			cmds = append(cmds, func() tea.Msg {
+			return util.SendResendLastUserMsg()
+			})
+			
 		}
 	}
 
@@ -637,7 +659,7 @@ func (p PromptPane) View() string {
 			content = p.input.View()
 		}
 
-		infoBlockContent := infoLabel.Render("Use ctrl+a to attach an image")
+		infoBlockContent := infoLabel.Render("delete last msg: ctrl+h - redo last request: ctrl+g - interrupt: ctrl+s")
 
 		if len(p.attachments) != 0 {
 			imageBlocks := []string{infoPrefix.Render("Attachments: ")}

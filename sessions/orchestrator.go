@@ -130,6 +130,48 @@ func (m Orchestrator) Update(msg tea.Msg) (Orchestrator, tea.Cmd) {
 
 	switch msg := msg.(type) {
 
+case util.ResendLastUserMsg:
+    lastUserMsg, err := m.sessionService.GetLastUserMessage(m.CurrentSessionID)
+    if err != nil {
+        return m, util.MakeErrorMsg(err.Error())
+    }
+
+	//copy of delete last msg:
+	if err := m.sessionService.DeleteLastMessage(m.CurrentSessionID); err != nil {
+        cmds = append(cmds, util.MakeErrorMsg(err.Error()))
+    } else {
+        // Session neu laden, um ArrayOfMessages zu aktualisieren
+        updatedSession, err := m.sessionService.GetSession(m.CurrentSessionID)
+        if err == nil {
+            // UI informieren
+            m.setCurrentSessionData(updatedSession)
+            cmds = append(cmds, SendUpdateCurrentSessionMsg(updatedSession))
+
+            // Notification anzeigen
+            cmds = append(cmds, util.SendNotificationMsg(util.BotMessageDeletedNotification))
+        }
+    }
+
+    // Die Nachricht an LLM senden
+    return m, util.SendPromptReadyMsg(lastUserMsg, nil)
+
+
+	case util.DeleteLastMsgAny:
+    if err := m.sessionService.DeleteLastBotMessage(m.CurrentSessionID); err != nil {
+        cmds = append(cmds, util.MakeErrorMsg(err.Error()))
+    } else {
+        // Session neu laden, um ArrayOfMessages zu aktualisieren
+        updatedSession, err := m.sessionService.GetSession(m.CurrentSessionID)
+        if err == nil {
+            // UI informieren
+            m.setCurrentSessionData(updatedSession)
+            cmds = append(cmds, SendUpdateCurrentSessionMsg(updatedSession))
+
+            // Notification anzeigen
+            cmds = append(cmds, util.SendNotificationMsg(util.BotMessageDeletedNotification))
+        }
+    }
+
 	case util.CopyLastMsg:
 		latestBotMessage, err := m.GetLatestBotMessage()
 		if err == nil {
@@ -207,7 +249,7 @@ func (m Orchestrator) IsProcessing() bool {
 
 func (m Orchestrator) GetLatestBotMessage() (string, error) {
 	// the last bot in the array is actually the blank message (the stop command)
-	lastIndex := len(m.ArrayOfMessages) - 2
+	lastIndex := len(m.ArrayOfMessages) - 1
 	// Check if lastIndex is within the bounds of the slice
 	if lastIndex >= 0 && lastIndex < len(m.ArrayOfMessages) {
 		return m.ArrayOfMessages[lastIndex].Content, nil

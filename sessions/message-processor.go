@@ -286,6 +286,10 @@ func (p MessageProcessor) prepareResponseJSONForDB() util.LocalStoreMessage {
 		}
 	}
 
+	//cut off tokens! - dirty hack, should be replaced with a config parameter.
+	newMessage.Content = strings.ReplaceAll(newMessage.Content, "<|end|>", "")
+	newMessage.Content = strings.TrimRight(newMessage.Content, "\n")
+
 	// newMessage.Resoning = formatThinkingContent(newMessage.Resoning)
 	return newMessage
 }

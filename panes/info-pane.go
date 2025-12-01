@@ -220,6 +220,11 @@ func (p InfoPane) View() string {
 			notificationLabel = p.notificationLabel.
 				Background(p.colors.ErrorColor).
 				Width(paneWidth - 1)
+		case util.BotMessageDeletedNotification:
+			notificationText = "Last message deleted"
+			notificationLabel = p.notificationLabel.
+				Background(p.colors.AccentColor).
+				Width(paneWidth - 1)	
 		}
 
 		firstRow = lipgloss.JoinHorizontal(
